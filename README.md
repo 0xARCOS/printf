@@ -1,102 +1,113 @@
 <div align="center">
     <img src="https://github.com/15Galan/42_project-readmes/blob/master/banners/cursus/projects/ft_printf-light.png#gh-light-mode-only" alt="Banner claro" />
     <img src="https://github.com/15Galan/42_project-readmes/blob/master/banners/cursus/projects/ft_printf-dark.png#gh-dark-mode-only" alt="Banner oscuro" />
+    <br><br>
     <a href='https://profile.intra.42.fr/users/aarcos' target="_blank">
-        <img alt='42 Madrid' src='https://img.shields.io/badge/Madrid-black?style=flat&logo=42&logoColor=white'/>
+        <img alt='42 Madrid' src='https://img.shields.io/badge/42-Madrid-black?style=for-the-badge&logo=42&logoColor=white'/>
     </a>
-    <img src="https://img.shields.io/badge/puntuación-💯%2F100-success?color=%2312bab9&style=flat" />
-    <img src="https://api.visitorbadge.io/api/visitors?user=0xARCOS&repo=ft_printf&label=visitas&countColor=%2385e3ff&style=flat&labelStyle=none"/>
+    <img src="https://img.shields.io/badge/C-00599C?style=for-the-badge&logo=c&logoColor=white" />
+    <img src="https://img.shields.io/badge/make-GNU-A42E2B?style=for-the-badge&logo=gnu&logoColor=white" />
 </div>
 
 ---
 
 # ft_printf
 
-> Reimplementación personalizada de `printf`, una de las funciones más utilizadas del lenguaje C. Este proyecto del currículo de la 42 School pone a prueba tu conocimiento sobre parsing, tipos de datos, memoria y recursividad.
+> Reimplementación de la función `printf` de C, uno de los proyectos del *common core* de la 42 School. El reto es
+> escribir desde cero una función variádica que imprima texto con formato usando solo `write`.
 
 ---
 
 ## 📦 Descripción
 
-Este proyecto recrea la función estándar `printf` de C, permitiendo imprimir texto con formato desde cero, utilizando únicamente funciones permitidas (`write`, etc.). Se analizan los especificadores de formato y se procesan los argumentos con punteros y listas variables (`va_list`).
+`ft_printf` recorre la cadena de formato, detecta los especificadores (`%...`) y resuelve cada argumento con
+`va_list` / `va_arg`. Todo se imprime carácter a carácter con `write(1, ...)` y la función devuelve el número
+total de caracteres escritos, igual que la `printf` estándar.
 
----
+## ⚙️ Objetivo del subject
 
-## 📁 Estructura del Proyecto
+- Implementar una función con el prototipo `int ft_printf(const char *format, ...)`.
+- Manejar argumentos variables sin recurrir a la `printf` original.
+- Replicar el comportamiento de los especificadores básicos y el valor de retorno.
+
+## 🧩 Especificadores soportados
+
+| Formato | Descripción                 |
+|---------|-----------------------------|
+| `%c`    | Carácter                    |
+| `%s`    | Cadena (imprime `(null)` si el puntero es `NULL`) |
+| `%d`    | Entero decimal con signo    |
+| `%i`    | Entero decimal con signo    |
+| `%u`    | Entero decimal sin signo    |
+| `%x`    | Hexadecimal en minúsculas   |
+| `%X`    | Hexadecimal en mayúsculas   |
+| `%p`    | Puntero (prefijo `0x`)      |
+| `%%`    | Carácter `%`                |
+
+> El manejo de `%d`/`%i` usa un `long` interno para cubrir `INT_MIN` sin desbordamiento.
+
+## 📁 Estructura del proyecto
 
 ```
-ft_printf/
-├── ft_printf.h       # Header con prototipos y macros
-├── ft_printf.c       # Lógica principal de parsing
-├── ft_utils.c        # Funciones auxiliares (itoa, strlen, etc.)
-├── ft_print_types.c  # Impresión según tipo (char, str, int, hex, ptr)
+printf/
+├── printf/
+│   ├── ft_printf.c         # Lógica principal: parsing y especificadores
+│   ├── ft_printf.h         # Prototipos y cabeceras
+│   ├── ft_printf_utils.c   # Auxiliares (ft_bzero, ft_calloc, ...)
+│   ├── ft_puthex.c         # Impresión recursiva en base 16
+│   ├── main.c              # Ejemplo mínimo de uso
+│   ├── tester.c            # Batería de pruebas comparando con printf
+│   └── Makefile
+└── README.md
 ```
 
----
+## 🔧 Compilación y uso
 
-## ⚙️ Compilación
+Los fuentes están dentro de la carpeta `printf/`:
 
 ```bash
-make
+cd printf
+# Compilar el ejemplo de uso (main.c)
+cc -Wall -Wextra -Werror ft_printf.c ft_printf_utils.c main.c -o ft_printf
+./ft_printf
 ```
 
-También puedes compilar directamente con:
-
-```bash
-cc -Wall -Wextra -Werror *.c -o ft_printf
-```
-
----
-
-## 🧠 Uso Básico
+Ejemplo de llamada:
 
 ```c
-ft_printf("Hola %s! Tu nota es %d/100.\n", "Ariel", 100);
+#include "ft_printf.h"
+
+int main(void)
+{
+    ft_printf("Hola %s! Tu nota es %d/100.\n", "Ariel", 100);
+    return (0);
+}
 ```
 
-🔸 Salida esperada:
+Salida:
+
 ```
 Hola Ariel! Tu nota es 100/100.
 ```
 
----
+## ✅ Pruebas
 
-## 📑 Especificadores Soportados
+El repositorio incluye `tester.c`, que ejecuta muchos casos (enteros, límites como `INT_MIN`/`INT_MAX`,
+punteros, hexadecimales, `(null)`, etc.) comparando la salida y el retorno de `ft_printf` con los de la `printf`
+del sistema:
 
-| Formato | Descripción           |
-|---------|------------------------|
-| `%c`    | Carácter               |
-| `%s`    | String (cadena)        |
-| `%d`    | Entero decimal (signed)|
-| `%i`    | Entero decimal (signed)|
-| `%u`    | Unsigned decimal       |
-| `%x`    | Hexadecimal (minúsculas) |
-| `%X`    | Hexadecimal (MAYÚSCULAS) |
-| `%p`    | Puntero (dirección)    |
-| `%%`    | Imprime el carácter %  |
-
----
-
-## 💡 Detalles Técnicos
-
-- Usa `va_list` para manejar argumentos variables
-- Cada especificador es analizado y resuelto por funciones independientes
-- Conversión numérica sin usar funciones estándar (ej. `itoa`)
-- Sin uso de `malloc` salvo en representaciones string
-
----
+```bash
+cd printf
+cc ft_printf.c ft_printf_utils.c tester.c -o tester
+./tester
+```
 
 ## 🧑‍💻 Autor
 
-**Ariel (0xARCOS)**  
-📍 Campus 42 Madrid  
-🔗 [GitHub](https://github.com/0xARCOS)
+Ariel Arcos — [@0xARCOS](https://github.com/0xARCOS) · Campus 42 Madrid
 
 ---
 
 ## 📜 Licencia
 
-Este proyecto es parte del aprendizaje en 42 y puede reutilizarse con fines académicos o personales.  
-¡Estás invitado a clonar, estudiar o contribuir! ⭐
-
----
+Proyecto del cursus de 42. Puedes clonarlo y estudiarlo con fines académicos o personales.

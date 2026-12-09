@@ -1,0 +1,6 @@
+tester
+ft_printf
+*.o
+*.a
+*.out
+.DS_Store
