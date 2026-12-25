@@ -255,7 +255,7 @@ int ft_printf(char const* format, ...)
       
       if (p_val == 0)
       {
-        write(1, "(null)", 6);
+        write(1, "(nil)", 5);
         caracteres_impresos += 5;
         p++;
         continue;

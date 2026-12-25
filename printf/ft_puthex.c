@@ -1,14 +1,17 @@
-// Header
+#include "ft_printf.h"
 
-void  ft_puthex(unsigned long long n, char format, int i)
+int  ft_puthex(unsigned long long n, char format)
 {
   char  *base;
-  
-  if(format == 'x')
+  int   count;
+
+  if (format == 'x')
     base = "0123456789abcdef";
   else
     base = "0123456789ABCDEF";
+  count = 0;
   if (n >= 16)
-    ft_puthex(n / 16, format, i);
-  ft_putchar(base[n % 16], i);
+    count += ft_puthex(n / 16, format);
+  write(1, &base[n % 16], 1);
+  return (count + 1);
 }

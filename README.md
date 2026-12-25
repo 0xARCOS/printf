@@ -41,7 +41,7 @@ total de caracteres escritos, igual que la `printf` estándar.
 | `%u`    | Entero decimal sin signo    |
 | `%x`    | Hexadecimal en minúsculas   |
 | `%X`    | Hexadecimal en mayúsculas   |
-| `%p`    | Puntero (prefijo `0x`)      |
+| `%p`    | Puntero (prefijo `0x`; imprime `(nil)` si es `NULL`) |
 | `%%`    | Carácter `%`                |
 
 > El manejo de `%d`/`%i` usa un `long` interno para cubrir `INT_MIN` sin desbordamiento.
@@ -67,8 +67,8 @@ Los fuentes están dentro de la carpeta `printf/`:
 
 ```bash
 cd printf
-# Compilar el ejemplo de uso (main.c)
-cc -Wall -Wextra -Werror ft_printf.c ft_printf_utils.c main.c -o ft_printf
+make            # crea libftprintf.a
+make demo       # compila el ejemplo de uso (main.c)
 ./ft_printf
 ```
 
@@ -98,8 +98,7 @@ del sistema:
 
 ```bash
 cd printf
-cc ft_printf.c ft_printf_utils.c tester.c -o tester
-./tester
+make test
 ```
 
 ## 🧑‍💻 Autor

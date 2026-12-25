@@ -13,29 +13,27 @@ void	ft_bzero(void *d, size_t len)
 void	*ft_calloc(size_t nmemb, size_t size)
 {
 	void	*ptr;
-	ptr = (void *)malloc(nmemb + size);
+	ptr = (void *)malloc(nmemb * size);
 	if (!ptr)
 		return (NULL);
 	ft_bzero(ptr, nmemb * size);
 	return (ptr);
 }
 
-static int nb_size(int j)
+static int	nb_size(long n)
 {
-	int		i;
+	int	i;
 
-	if (j == 0)
-		return (1);
-	i = 0;
-	if (j < 0)
-	{
-		i = 1;
-		j = -j;
-	}
-	while (j < 0)
+	i = 1;
+	if (n < 0)
 	{
 		i++;
-		j = j / 10;
+		n = -n;
+	}
+	while (n >= 10)
+	{
+		i++;
+		n = n / 10;
 	}
 	return (i);
 }
@@ -44,27 +42,27 @@ char	*itoa(int n)
 {
 	int		i;
 	int		j;
+	long	nb;
 	char	*str;
 
-	if (n == INT_MIN)
-		return (ft_strdup("-2147483648"));
-	i = nb_size;
-	str = ft_calloc (sizeof(char), i + 1);
+	nb = n;
+	i = nb_size(nb);
+	str = ft_calloc(i + 1, sizeof(char));
 	if (!str)
-		return NULL;
+		return (NULL);
 	j = 0;
-	if (n < 0)
+	if (nb < 0)
 	{
 		str[0] = '-';
-		n = -n;
+		nb = -nb;
 		j = 1;
 	}
 	i--;
 	while (i >= j)
 	{
-		str[i] = (n % 10) + '0';
+		str[i] = (nb % 10) + '0';
 		i--;
-		n = n / 10;
+		nb = nb / 10;
 	}
 	return (str);
 }
