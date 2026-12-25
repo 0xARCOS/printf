@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ft_printf: rellena los huecos</title>
+<style>
+/*FONTS*/
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;background:#e5311d;color:#17130f;font:400 17px/1.4 Archivo,system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:row-reverse;height:100dvh}
+.stage{position:relative;flex:1;min-width:0;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.card{width:min(400px,40vw);background:#f8ecd2;padding:clamp(18px,4vh,40px) 28px;display:flex;flex-direction:column;gap:18px;overflow:auto;border-right:10px solid #17130f}
+h1{font:400 38px/1 Bowlby,sans-serif}
+.say{min-height:7.6em}
+.say b{font:400 21px/1.15 Bowlby,sans-serif;display:block;margin-bottom:6px}
+.say mark{background:#f5a800;color:inherit;padding:0 5px;border-radius:3px;font-weight:700}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+label{font-weight:700;font-size:15px;display:grid;gap:4px;min-width:0}
+input,select{font:700 18px Archivo,sans-serif;color:inherit;width:100%;min-height:48px;padding:0 12px;border:3px solid #17130f;border-radius:0;background:#fff}
+label.w{grid-column:1/-1}
+button{grid-column:1/-1;font:400 20px Bowlby,sans-serif;color:#fff;background:#c9230f;border:0;min-height:54px;cursor:pointer;box-shadow:0 5px 0 #17130f}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #17130f}
+:focus-visible{outline:3px solid #1747c9;outline-offset:2px}
+small{font-size:14px;color:#574a3c;margin-top:auto}
+@media(max-width:760px) and (orientation:portrait){body{flex-direction:column}.card{width:auto;padding:12px 18px max(12px,env(safe-area-inset-bottom));gap:9px;border-right:0;border-top:8px solid #17130f;flex:none;max-height:60%}h1{position:absolute;left:18px;top:12px;color:#fff;font-size:26px}.say{font-size:15.5px;min-height:5.9em}.say b{font-size:18px;margin-bottom:2px}form{gap:8px}label{font-size:13.5px}input,select{min-height:44px;font-size:16px}label.w{grid-column:auto}button{grid-column:auto;min-height:44px;align-self:end;font-size:17px}small{font-size:12px}}
+@media(max-height:520px) and (orientation:landscape){.card{width:44vw;padding:10px 16px max(10px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:7px}h1{display:none}.say{font-size:14px;min-height:6.1em}.say b{font-size:17px;margin-bottom:2px}form{gap:7px}label{font-size:13px}input,select{min-height:44px;font-size:16px}label.w{grid-column:auto}button{grid-column:auto;min-height:44px;align-self:end;font-size:16px}small{font-size:12px}}
+</style></head><body>
+<main class="stage"><canvas id="c" role="img" aria-label="Letras gigantes en 3D que caen sobre un cartel"></canvas></main>
+<section class="card"><h1>ft_printf</h1>
+<div class="say" id="say" aria-live="polite"></div>
+<form id="f"><label>Nombre<input id="name" maxlength="9" value="Ana" autocomplete="off" spellcheck="false"></label>
+<label>Número<input id="num" type="text" inputmode="numeric" maxlength="11" value="51966" autocomplete="off"></label>
+<label class="w">Cómo escribirlo<select id="mode"><option value="0">Normal: %d</option><option value="1">Hexa: %x</option><option value="2">Hexa: %X</option></select></label>
+<button>Imprimir</button></form>
+<small>El texto lo escribe el código C original, aquí mismo. La escena está hecha con ayuda de IA: no es la versión entregada en 42 Madrid.</small></section>
+<script>/*WORLD*/</script>
+<script>
+const GLYPHS=/*GLYPHS*/0,WASM=/*WASM*/"";
+const $=i=>document.getElementById(i),stage=document.querySelector('.stage'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const {cl,ez,number,digits}=Cartel;let W,C,bytes=[],J,t=0,last=0,said='',clock=0;
+const A={manual:false,get t(){return t},get job(){return J},set,draw,print,write};window.cartel=A;
+const load=async()=>{const raw=Uint8Array.from(atob(WASM),c=>c.charCodeAt(0)),{instance}=await WebAssembly.instantiate(raw,{env:{write:(fd,p,n)=>{bytes.push(...new Uint8Array(C.memory.buffer,p,n));return n}}});C=instance.exports};
+function write(name,n,mode){bytes=[];new Uint8Array(C.memory.buffer).set(new TextEncoder().encode(name+'\0'),C.text());const count=C.greet(n,mode);return {text:new TextDecoder().decode(Uint8Array.from(bytes)),count}}
+function print(){
+ let name=[...$('name').value.trim()].filter(c=>W.has(c)).join('')||'Ana',n=parseInt($('num').value.replace(/[^\d-]/g,''),10);const mode=+$('mode').value;
+ n=cl(Number.isFinite(n)?n:0,-2147483647,2147483647);$('name').value=name;$('num').value=n;
+ const out=write(name,n,mode),rows=out.text.split('\n'),B=W.layout([[[rows[0],'']],[[name,'s'],[',','']],[[rows[2],'']],[[rows[3],'d']],[[rows[4],'']]]);
+ W.paper(B.width+2.6,B.height+1.9);const d=digits(n,mode?16:10,mode===2),N=d.steps.length,fix=B.L.filter(l=>!l.kind);const T={};
+ T.name=fix.length*.055+1.5;T.hover=T.name+[...name].length*.12+1.5;const step=N>7?.42:.62;T.take=d.steps.map((_,i)=>T.hover+1.5+i*step);const e=T.take.at(-1)+1.7;T.swap=[...Array(Math.max(1,N>>1))].map((_,i)=>e+i*.4);T.done=T.swap.at(-1)+(N>1?1.2:.1);T.end=T.done+1.2;
+ J={name,n,mode,out,B,T,fix,d,N,rows};t=0;if(calm)t=T.end;say()}
+function say(){const T=J.T,m=s=>`<mark>${s.replace(/[&<]/g,c=>({'&':'&amp;','<':'&lt;'}[c]))}</mark>`;let h;
+ if(t<T.name-.2)h='<b>La plantilla</b>El texto fijo cae tal cual. Quedan dos huecos: uno para un nombre y otro para un número.';
+ else if(t<T.hover-.2)h=`<b>Primer hueco: texto</b>${m(J.name)} se copia letra a letra.`;
+ else if(t<T.swap[0]-.1)h=`<b>Segundo hueco: un número</b>${m(''+J.n)} no se puede escribir de golpe. ${J.mode?'Se divide entre 16':'Se divide entre 10'} una y otra vez, y cada resto es una cifra. Así salen al revés.`;
+ else if(t<T.done)h='<b>Dar la vuelta</b>Se intercambian la primera y la última, luego las de dentro, hasta que quedan en orden.';
+ else h=`<b>Impreso</b>ft_printf ha escrito ${m(J.rows[3])} y devuelve ${m(''+J.out.count)}: los bytes que ha impreso. Cambia los datos y prueba otra vez.`;
+ if(h!==said){said=h;$('say').innerHTML=h}}
+function draw(){const {B,T,fix,name}=J,items=[],hits=[],put=(l,t0,c)=>{const q=W.drop(t-t0);if(!q)return;items.push({ch:l.ch,c,p:[l.x,q.y+.02,l.z],rx:q.rx,sq:q.sq});if(l.ch!==' ')hits.push([q.land,l.x,l.z,c,.6,l.order*7])};
+ fix.forEach((l,i)=>put(l,i*.055,'ink'));B.L.filter(l=>l.kind==='s').forEach((l,i)=>put(l,T.name+i*.12,'red'));
+ const N=number(W,B,J.n,J.mode?16:10,J.mode===2,t,T);items.push(...N.items);hits.push(...N.hits);
+ const slots=B.S.map(s=>{const in_=ez((t-.4)/.3),out=s.kind==='s'?T.name+.25:T.done-.2;return {...s,label:t>(s.kind==='s'?T.name:T.take[0])?'':s.kind==='s'?'NOMBRE':'NÚMERO',c:s.kind==='s'?'red':'gold',k:in_*(1-ez((t-out)/.25))}});
+ const a=calm?0:Math.sin(clock*.25)*.09;W.frame(items,{time:clock,slots,hits,plate:N.plate,cam:W.fit(B.width+3.4,B.height+3.2,{tilt:.42,yaw:a,z:.2})})}
+function set(v){t=v;say();draw()}
+function size(){const r=stage.getBoundingClientRect();W.size(Math.max(1,r.width),Math.max(1,r.height),Math.min(devicePixelRatio||1,2));if(J)draw()}
+function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);if(document.hidden||now-last<15)return;last=now;if(A.manual)return;if(!calm)clock+=dt;t=Math.min(J.T.end+1,t+dt);say();draw()}
+$('f').onsubmit=e=>{e.preventDefault();document.activeElement?.blur();print()};$('mode').onchange=print;
+Promise.all([load(),document.fonts.load('40px Bowlby')]).then(()=>{W=Cartel.world($('c'),GLYPHS,{w:300,h:300,dpr:1,shadow:1024});print();size();new ResizeObserver(size).observe(stage);A.ready=true;requestAnimationFrame(loop)}).catch(()=>{$('say').textContent='Este navegador no puede mostrar la escena 3D (necesita WebGL y WebAssembly).'});
+</script></body></html>

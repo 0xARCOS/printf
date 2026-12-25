@@ -18,6 +18,27 @@
 
 ---
 
+## 🖨️ Míralo funcionando
+
+Descarga [`docs/index.html`](docs/index.html) y ábrelo en el navegador. Escribe un nombre y un número, y `ft_printf`
+rellena los huecos de un cartel en 3D. Se ve cómo saca las cifras una a una, al revés, y cómo les da la vuelta.
+
+La página ejecuta el `printf/ft_printf.c` de este repositorio, sin cambios, compilado a WebAssembly. Ahí `long` tiene 32
+bits, así que el número más bajo que admite es −2147483647. Esta versión visual está hecha con ayuda de IA para enseñar
+el proyecto: **no es la entregada en 42 Madrid**.
+
+```bash
+python3 showcase/build.py   # necesita clang y wasm-ld
+```
+
+Si cambias la escena (`showcase/world.js`), hay que volver a empaquetarla antes (three.js 0.188.0, licencia MIT):
+
+```bash
+npm install --no-save three@0.188.0 esbuild && npx esbuild showcase/world.js --bundle --minify --format=iife --global-name=Cartel --outfile=showcase/world.bundle.js
+```
+
+---
+
 ## 📦 Descripción
 
 `ft_printf` recorre la cadena de formato, detecta los especificadores (`%...`) y resuelve cada argumento con
